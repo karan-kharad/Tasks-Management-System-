@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% load static %}
+</head>
+
+<body class="bg-gray-50 text-gray-900 font-sans antialiased">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+
+        <!-- Header & Profile -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <h1 class="text-3xl font-bold text-indigo-600 tracking-tight">Task Manager</h1>
+
+            <!-- Profile Dropdown -->
+            <div class="relative ml-3">
+                <div>
+                    <button type="button" id="user-menu-button"
+                        class="flex max-w-xs items-center rounded-full bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 lg:rounded-md lg:p-2 lg:hover:bg-gray-50 transition-colors shadow-sm border border-gray-100"
+                        aria-expanded="false" aria-haspopup="true">
+
+                        <span
+                            class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold text-xs uppercase"
+                            aria-hidden="true">
+                            {{ request.user.username|slice:":2" }}
+                        </span>
+                        <span class="ml-3 hidden text-sm font-medium text-gray-700 lg:block">
+                            <span id="username-display">{{ request.user.username }}</span>
+                        </span>
+                        <!-- Chevron -->
+                        <svg class="ml-2 h-5 w-5 text-gray-400 hidden lg:block" xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd"
+                                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Dropdown menu -->
+                <div id="user-menu-dropdown"
+                    class="hidden absolute right-0 z-20 mt-2 w-48 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none transition-all transform opacity-0 scale-95"
+                    role="menu" aria-orientation="vertical" aria-labelledby="user-menu-button" tabindex="-1">
+                    <div class="px-4 py-3 border-b border-gray-100">
+                        <p class="text-xs text-gray-500">Signed in as</p>
+                        <p class="truncate text-sm font-bold text-gray-900">{{ request.user.username }}</p>
+                    </div>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-indigo-600"
+                        role="menuitem" tabindex="-1">Your Profile</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-indigo-600"
+                        role="menuitem" tabindex="-1">Settings</a>
+                    <button id="logout-btn"
+                        class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 font-medium transition-colors"
+                        role="menuitem" tabindex="-1">
+                        Sign out
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="app-container">
+            <!-- New Task Form -->
+            <section class="bg-white rounded-xl shadow-md p-6 mb-8 border border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">Create New Task</h2>
+                <form id="task-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- Title -->
+                    <div class="md:col-span-5">
+                        <input type="text" id="task-title" placeholder="What needs to be done?" required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all text-sm">
+                    </div>
+
+                    <!-- Status -->
+                    <div class="md:col-span-3">
+                        <select id="task-status"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all bg-white text-sm">
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="md:col-span-4 flex gap-2">
+                        <button type="submit" id="submit-btn"
+                            class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition-all text-sm transform active:scale-95">
+                            Add Task
+                        </button>
+                        <button type="button" id="cancel-btn" style="display:none;"
+                            class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium transition-colors text-sm border border-gray-300">
+                            Cancel
+                        </button>
+                    </div>
+
+                    <!-- Description Row -->
+                    <div class="md:col-span-12">
+                        <textarea id="task-desc" placeholder="Description (optional)" rows="2"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all resize-y text-sm"></textarea>
+                    </div>
+
+                    <input type="hidden" id="task-id">
+                </form>
+            </section>
+
+            <!-- Task List -->
+            <section>
+                <div class="flex justify-between items-center mb-4 px-1">
+                    <h2 class="text-xl font-bold text-gray-800">Your Tasks</h2>
+                </div>
+                <ul id="task-list" class="space-y-4">
+                    <!-- Tasks will be injected here via JS -->
+                    <li
+                        class="text-center text-gray-500 py-8 bg-white rounded-xl border-dashed border-2 border-gray-200">
+                        Loading tasks...
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    <!-- Hidden elements for JS to bind to if needed for logic, though our new logic handles dropdown via ID -->
+
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+
+</html>
